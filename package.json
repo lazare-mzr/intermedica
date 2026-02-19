@@ -1,0 +1,75 @@
+import { Phone, MapPin, Facebook, Instagram } from 'lucide-react';
+import { useLanguage } from '../LanguageContext';
+import { clinicInfo } from '../data';
+
+export default function Contact() {
+  const { language } = useLanguage();
+
+  return (
+    <section id="contact" className="min-h-screen flex items-center justify-center bg-white px-4 py-20">
+      <div className="max-w-4xl mx-auto w-full">
+        <h2 className="text-3xl md:text-5xl font-bold text-gray-800 mb-12 text-center">
+          {language === 'ka' ? 'კონტაქტი' : 'Contact'}
+        </h2>
+
+        <div className="bg-gradient-to-br from-orange-50 to-blue-50 rounded-xl shadow-lg p-8 md:p-12">
+          <div className="space-y-8">
+            <div>
+              <p className="text-lg text-gray-700 leading-relaxed mb-8">
+                {clinicInfo.contactText[language]}
+              </p>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <Phone className="w-6 h-6 text-orange-500 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="font-bold text-gray-800 mb-2">
+                  {language === 'ka' ? 'ტელეფონი' : 'Phone'}
+                </h3>
+                <p className="text-gray-700">{clinicInfo.phone}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <MapPin className="w-6 h-6 text-orange-500 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="font-bold text-gray-800 mb-2">
+                  {language === 'ka' ? 'მისამართი' : 'Address'}
+                </h3>
+                <p className="text-gray-700">{clinicInfo.address[language]}</p>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-gray-800 mb-4">
+                {language === 'ka' ? 'სოციალური ქსელები' : 'Social Media'}
+              </h3>
+              <div className="flex gap-4">
+                <a
+                  href="https://www.facebook.com/intermedicaBatumi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-white px-4 py-3 rounded-lg shadow-md hover:shadow-lg transition-all hover:scale-105"
+                  aria-label="Facebook"
+                >
+                  <Facebook className="w-6 h-6 text-blue-600" />
+                  <span className="text-gray-700 font-medium">Facebook</span>
+                </a>
+                <a
+                  href="https://www.instagram.com/intermedica_/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-white px-4 py-3 rounded-lg shadow-md hover:shadow-lg transition-all hover:scale-105"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="w-6 h-6 text-pink-600" />
+                  <span className="text-gray-700 font-medium">Instagram</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

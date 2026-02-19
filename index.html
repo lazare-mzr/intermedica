@@ -1,0 +1,146 @@
+import { Languages } from 'lucide-react';
+import { useLanguage } from '../LanguageContext';
+import { clinicInfo } from '../data';
+
+interface HeaderProps {
+  onNavigate: (section: string) => void;
+}
+
+export default function Header({ onNavigate }: HeaderProps) {
+  const { language, toggleLanguage } = useLanguage();
+
+  const menuItems = {
+    ka: {
+      home: 'მთავარი',
+      about: 'ჩვენ შესახებ',
+      services: 'სერვისები',
+      doctors: 'ექიმები',
+      invited: 'მოწვეული ექიმები',
+      contact: 'კონტაქტი',
+    },
+    en: {
+      home: 'Home',
+      about: 'About',
+      services: 'Services',
+      doctors: 'Doctors',
+      invited: 'Invited Doctors',
+      contact: 'Contact',
+    },
+  };
+
+  return (
+    <header className="bg-white shadow-md sticky top-0 z-50">
+      <div className="container mx-auto px-4 py-4">
+        <div className="flex items-center justify-between">
+          
+          {/* CLICKABLE LOGO + NAME */}
+          <button
+            onClick={() => onNavigate('home')}
+            className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+          >
+            <img
+              src={clinicInfo.photo || '/doctors/logo.png'}
+              alt={clinicInfo.name[language]}
+              className="h-10 w-10 object-contain"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = '/doctors/logo.png';
+              }}
+            />
+            <h1 className="text-xl md:text-2xl font-bold text-gray-800">
+              {clinicInfo.name[language]}
+            </h1>
+          </button>
+
+          {/* DESKTOP NAV */}
+          <nav className="hidden md:flex items-center gap-6">
+            <button
+              onClick={() => onNavigate('home')}
+              className="text-gray-700 hover:text-orange-500 transition-colors"
+            >
+              {menuItems[language].home}
+            </button>
+            <button
+              onClick={() => onNavigate('about')}
+              className="text-gray-700 hover:text-orange-500 transition-colors"
+            >
+              {menuItems[language].about}
+            </button>
+            <button
+              onClick={() => onNavigate('services')}
+              className="text-gray-700 hover:text-orange-500 transition-colors"
+            >
+              {menuItems[language].services}
+            </button>
+            <button
+              onClick={() => onNavigate('doctors')}
+              className="text-gray-700 hover:text-orange-500 transition-colors"
+            >
+              {menuItems[language].doctors}
+            </button>
+            <button
+              onClick={() => onNavigate('invited')}
+              className="text-gray-700 hover:text-orange-500 transition-colors"
+            >
+              {menuItems[language].invited}
+            </button>
+            <button
+              onClick={() => onNavigate('contact')}
+              className="text-gray-700 hover:text-orange-500 transition-colors"
+            >
+              {menuItems[language].contact}
+            </button>
+          </nav>
+
+          {/* LANGUAGE BUTTON */}
+          <button
+            onClick={toggleLanguage}
+            className="flex items-center gap-2 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors"
+          >
+            <Languages className="w-5 h-5" />
+            <span className="font-medium">{language === 'ka' ? 'EN' : 'ქარ'}</span>
+          </button>
+        </div>
+
+        {/* MOBILE NAV */}
+        <nav className="md:hidden flex flex-wrap gap-3 mt-4">
+          <button
+            onClick={() => onNavigate('home')}
+            className="text-sm text-gray-700 hover:text-orange-500 transition-colors"
+          >
+            {menuItems[language].home}
+          </button>
+          <button
+            onClick={() => onNavigate('about')}
+            className="text-sm text-gray-700 hover:text-orange-500 transition-colors"
+          >
+            {menuItems[language].about}
+          </button>
+          <button
+            onClick={() => onNavigate('services')}
+            className="text-sm text-gray-700 hover:text-orange-500 transition-colors"
+          >
+            {menuItems[language].services}
+          </button>
+          <button
+            onClick={() => onNavigate('doctors')}
+            className="text-sm text-gray-700 hover:text-orange-500 transition-colors"
+          >
+            {menuItems[language].doctors}
+          </button>
+          <button
+            onClick={() => onNavigate('invited')}
+            className="text-sm text-gray-700 hover:text-orange-500 transition-colors"
+          >
+            {menuItems[language].invited}
+          </button>
+          <button
+            onClick={() => onNavigate('contact')}
+            className="text-sm text-gray-700 hover:text-orange-500 transition-colors"
+          >
+            {menuItems[language].contact}
+          </button>
+        </nav>
+      </div>
+    </header>
+  );
+}

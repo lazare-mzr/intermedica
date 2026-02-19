@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { useLanguage } from '../LanguageContext';
+import { invitedDoctors } from '../data';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+
+export default function InvitedDoctors() {
+  const { language } = useLanguage();
+  const [expandedDoctor, setExpandedDoctor] = useState<string | null>(null);
+
+  const toggleDoctor = (doctorId: string) => {
+    setExpandedDoctor(expandedDoctor === doctorId ? null : doctorId);
+  };
+
+  return (
+    <section
+      id="invited"
+      className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50 px-4 py-20"
+    >
+      <div className="max-w-6xl mx-auto">
+        <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-12 text-center">
+          {language === 'ka' ? 'მოწვეული ექიმები' : 'Invited Doctors'}
+        </h2>
+
+        <div className="space-y-10">
+          {invitedDoctors.map((doctor) => {
+            const hasDetails = Boolean(doctor.description);
+            const isOpen = expandedDoctor === doctor.id;
+
+            return (
+              <div
+                key={doctor.id}
+                className="bg-white rounded-3xl shadow-xl overflow-hidden transition hover:shadow-2xl"
+              >
+                {/* TOP ROW */}
+                <div className="flex flex-col md:flex-row items-stretch">
+                  
+                  {/* PHOTO */}
+                  <div className="md:w-1/3 p-6">
+                    <div className="p-2 rounded-3xl bg-white/70">
+                      <div className="w-full h-80 md:h-[420px] overflow-hidden rounded-2xl bg-gray-100">
+                        <img
+                          src={doctor.photo || '/doctors/placeholder.png'}
+                          alt={doctor.name[language]}
+                          className="w-full h-full object-cover object-top"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src =
+                              '/doctors/placeholder.png';
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* TEXT CONTENT */}
+                  <div className="flex-1 p-6 md:p-12 flex flex-col justify-center">
+                    <h3 className="text-2xl md:text-4xl font-bold text-gray-900 mb-3">
+                      {doctor.name[language]}
+                    </h3>
+
+                    {/* 🔥 CHANGED FROM ORANGE TO BLACK */}
+                    <p className="text-gray-800 text-lg font-semibold mb-6">
+                      {doctor.specialty[language]}
+                    </p>
+
+                    {hasDetails && (
+                      <button
+                        onClick={() => toggleDoctor(doctor.id)}
+                        className="inline-flex items-center gap-2 text-gray-800 font-medium hover:underline w-fit"
+                      >
+                        {isOpen
+                          ? language === 'ka'
+                            ? 'დამალვა'
+                            : 'Hide details'
+                          : language === 'ka'
+                            ? 'დეტალების ნახვა'
+                            : 'View details'}
+
+                        {isOpen ? (
+                          <ChevronUp className="w-5 h-5 text-gray-800" />
+                        ) : (
+                          <ChevronDown className="w-5 h-5 text-gray-800" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* DETAILS SECTION */}
+                {isOpen && doctor.description && (
+                  <div className="border-t border-gray-100 px-6 md:px-12 py-8 bg-gray-50">
+                    <p className="text-gray-700 whitespace-pre-line leading-relaxed text-base">
+                      {doctor.description[language]}
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

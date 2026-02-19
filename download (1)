@@ -1,0 +1,238 @@
+import { useState } from 'react';
+import { useLanguage } from '../LanguageContext';
+import { services, doctors, ophthalmologyServices } from '../data';
+import { X, Stethoscope } from 'lucide-react';
+
+export default function Services() {
+  const { language } = useLanguage();
+  const [selectedService, setSelectedService] = useState<string | null>(null);
+
+  const getMatchingDoctors = (serviceId: string) => {
+    const serviceSpecialtyMap: Record<string, string[]> = {
+      ophthalmology: ['ოფთალმოლოგი', 'ophthalmologist'],
+      lab: ['ექიმი ლაბორანტი', 'medical laboratory technician'],
+      psychology: [
+        'ფსიქოანალიტიკური ფსიქოთერაპევტი',
+        'psychoanalytic psychotherapist',
+        'ფსიქიატრი',
+        'psychiatrist',
+      ],
+      gynecology: ['გინეკოლოგი', 'gynecologist'],
+      neurology: ['ნევროპათოლოგი', 'neuropathologist'],
+      cardiology: ['კარდიოლოგი', 'cardiologist'],
+      xray: ['რადიოლოგი', 'radiologist'],
+      ultrasound: ['რადიოლოგი', 'radiologist'],
+      gastroenterology: ['გასტროენტეროლოგი', 'gastroenterologist'],
+      pediatrics: ['პედიატრი', 'pediatrician'],
+      endocrinology: ['ენდოკრინოლოგი', 'endocrinologist'],
+      urology: ['უროლოგი', 'urologist'],
+      therapy: ['თერაპევტი', 'therapist'],
+    };
+
+    const keywords = serviceSpecialtyMap[serviceId] || [];
+    return doctors.filter((doctor) => {
+      const specialtyLower = doctor.specialty[language].toLowerCase();
+      return keywords.some((keyword) =>
+        specialtyLower.includes(keyword.toLowerCase())
+      );
+    });
+  };
+
+  const handleServiceClick = (serviceId: string) => {
+    setSelectedService(serviceId);
+  };
+
+  const closeModal = () => {
+    setSelectedService(null);
+  };
+
+  const normalize = (s: string) => (s || '').trim().toLowerCase();
+
+  // Names we will swap in specific modals
+  const GRIGOL_KA = 'გრიგოლ ჩახვაძე';
+  const TAMUNA_KA = 'თამუნა ცეცხლაძე';
+
+  const NONA_NAKASHIDZE_KA = 'ნონა ნაკაშიძე';
+  const GURANDA_MELKADZE_KA = 'გურანდა მელქაძე';
+
+  const grigol = doctors.find(
+    (d) => normalize(d.name?.ka) === normalize(GRIGOL_KA)
+  );
+
+  // Create Guranda doctor object (even if she doesn't exist in data.ts)
+  const gurandaDoctor = {
+    id: 'guranda-melkadze',
+    name: { ka: 'გურანდა მელქაძე', en: 'Guranda Melkadze' },
+    specialty: { ka: 'თერაპევტი', en: 'Therapist' },
+    // Optional: if you have her photo later, set it here:
+    photo: '/doctors/placeholder.png',
+    workDays: { ka: 'სამშაბათი, ხუთშაბათი', en: 'Tuesday, Thursday' },
+    workHours: { ka: '09:00-17:00', en: '09:00-17:00' },
+  };
+
+  // Base list for modal:
+  const matchingDoctorsBase = selectedService
+    ? getMatchingDoctors(selectedService)
+    : [];
+
+  let matchingDoctors = matchingDoctorsBase;
+
+  if (selectedService) {
+    // Keep Grigol hidden everywhere by default (only show him in xray)
+    matchingDoctors = matchingDoctors.filter(
+      (d) => normalize(d.name?.ka) !== normalize(GRIGOL_KA)
+    );
+
+    // XRAY: replace Tamuna -> Grigol
+    if (selectedService === 'xray') {
+      matchingDoctors = matchingDoctors.filter(
+        (d) => normalize(d.name?.ka) !== normalize(TAMUNA_KA)
+      );
+
+      if (grigol) {
+        matchingDoctors = [grigol, ...matchingDoctors];
+      }
+    }
+
+    // THERAPY: replace Nona Nakashidze -> Guranda Melkadze
+    if (selectedService === 'therapy') {
+      matchingDoctors = matchingDoctors.filter(
+        (d) => normalize(d.name?.ka) !== normalize(NONA_NAKASHIDZE_KA)
+      );
+
+      // Put Guranda at top
+      matchingDoctors = [gurandaDoctor as any, ...matchingDoctors];
+    }
+  }
+
+  return (
+    <section
+      id="services"
+      className="min-h-screen bg-gradient-to-br from-blue-50 to-orange-50 px-4 py-20"
+    >
+      <div className="max-w-6xl mx-auto">
+        <h2 className="text-3xl md:text-5xl font-bold text-gray-800 mb-12 text-center">
+          {language === 'ka' ? 'სერვისები' : 'Services'}
+        </h2>
+
+        {/* ✅ remove ONLY "პროცედურები" (nothing else) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {services
+            .filter((service) => {
+              const ka = (service.name?.ka || '').trim();
+              const en = (service.name?.en || '').trim().toLowerCase();
+              const id = (service.id || '').trim().toLowerCase();
+
+              if (ka === 'პროცედურები') return false;
+              if (ka === 'საპროცედურო') return false;
+              if (en === 'procedures') return false;
+              if (id === 'procedures') return false;
+
+              return true;
+            })
+            .map((service) => (
+              <button
+                key={service.id}
+                onClick={() => handleServiceClick(service.id)}
+                className="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-all hover:scale-105 text-left group"
+              >
+                <div className="flex items-center gap-3">
+                  <Stethoscope className="w-6 h-6 text-orange-500 group-hover:text-orange-600" />
+                  <h3 className="text-lg font-semibold text-gray-800 group-hover:text-orange-600 transition-colors">
+                    {service.name[language]}
+                  </h3>
+                </div>
+              </button>
+            ))}
+        </div>
+
+        {selectedService === 'ophthalmology' && (
+          <div className="mt-8 bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-xl font-bold text-gray-800 mb-4">
+              {services.find((s) => s.id === 'ophthalmology')?.name[language]}
+            </h3>
+            <p className="text-gray-700 whitespace-pre-line leading-relaxed">
+              {ophthalmologyServices[language]}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {selectedService && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+          onClick={closeModal}
+        >
+          <div
+            className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
+              <h3 className="text-2xl font-bold text-gray-800">
+                {services.find((s) => s.id === selectedService)?.name[language]}
+              </h3>
+              <button
+                onClick={closeModal}
+                className="text-gray-500 hover:text-gray-700 transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="p-6">
+              {matchingDoctors.length > 0 ? (
+                <div className="space-y-4">
+                  <h4 className="text-lg font-semibold text-gray-700 mb-4">
+                    {language === 'ka' ? 'ექიმები:' : 'Doctors:'}
+                  </h4>
+
+                  {matchingDoctors.map((doctor: any) => (
+                    <div
+                      key={doctor.id}
+                      className="bg-gradient-to-r from-orange-50 to-blue-50 p-6 rounded-lg"
+                    >
+                      <h5 className="text-xl font-bold text-gray-800 mb-2">
+                        {doctor.name[language]}
+                      </h5>
+                      <p className="text-gray-700 mb-2">
+                        {doctor.specialty[language]}
+                      </p>
+
+                      {doctor.workDays && (
+                        <p className="text-gray-600 text-sm">
+                          <span className="font-semibold">
+                            {language === 'ka'
+                              ? 'სამუშაო დღეები:'
+                              : 'Working days:'}
+                          </span>{' '}
+                          {doctor.workDays[language]}
+                        </p>
+                      )}
+
+                      {doctor.workHours && (
+                        <p className="text-gray-600 text-sm">
+                          <span className="font-semibold">
+                            {language === 'ka'
+                              ? 'სამუშაო საათები:'
+                              : 'Working hours:'}
+                          </span>{' '}
+                          {doctor.workHours[language]}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-600 text-center py-8">
+                  {language === 'ka'
+                    ? 'ამ სერვისისთვის ექიმები არ მოიძებნა'
+                    : 'No doctors found for this service'}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
